@@ -141,13 +141,38 @@ stop en verwijder de conteiners met :
 shell :docker compose down 
 
 de datagegevens blijven bewaard zolang je de bijbehornde docker volume niet wordt verwijdert 
-# Kubernetes (LW4-LW6)
+# Opdracht 2 — Kubernetes (tot en met week 5)
 
-Manifests staan in `k8s/`. Voor je `kubectl apply -f k8s/` doet, moet het Secret bestaan. Dat staat bewust niet in Git.
+De applicatie draait op Kubernetes met haar database erbij. De cluster haalt de image `ghcr.io/a-h-studies/storingsmelder:1.0` op uit ghcr.io en de applicatie vindt de database op naam via de Service `db`.
 
-1. Kopieer `k8s/secret.example.yaml` naar `k8s/secret.yaml`.
-2. Vul in `k8s/secret.yaml` bij `POSTGRES_PASSWORD` je eigen wachtwoord in.
-3. `k8s/secret.yaml` staat in `.gitignore` en mag nooit gecommit worden.
-4. Daarna: `kubectl apply -f k8s/` en controleer met `kubectl get pods`, `kubectl get pvc` en `kubectl port-forward service/storingsmelder 8000:80`. Op http://localhost:8000/health hoort PostgreSQL te staan.
+In `k8s/` staan vier manifests:
+- `deployment.yaml` — Deployment Storingsmelder, 2 replicas, containerPort 8000, DATABASE_URL met host `db`
+- `service.yaml` — Service Storingsmelder, port 80 naar targetPort 8000
+- `db-deployment.yaml` — Deployment PostgreSQL 18, 1 replica, containerPort 5432
+- `db-service.yaml` — Service `db`, port 5432 naar targetPort 5432
 
-Configuratie die niet geheim is (titel, database-naam, gebruiker, host `db`) staat in `k8s/configmap.yaml`. Alleen het wachtwoord komt uit het Secret `db-secret`. De database-data staat op de PersistentVolumeClaim `db-data` (1Gi, ReadWriteOnce), gemount op `/var/lib/postgresql` (het pad bij PostgreSQL 18).
+## Op een cluster aan de praat krijgen
+
+Vereist: een draaiende Kubernetes-cluster, bijvoorbeeld Docker Desktop met Kubernetes aan, context `docker-desktop`.
+
+```powershell
+git clone https://github.com/A-H-studies/cloud-computing.git
+cd cloud-computing
+kubectl config use-context docker-desktop
+kubectl create namespace proef
+kubectl apply -f k8s/ -n proef
+kubectl get pods -n proef -w
+```
+
+Wacht tot alle pods Running zijn. De applicatie kan in het begin even CrashLoopBackOff tonen omdat de database nog niet klaar is; dat herstelt zichzelf.
+
+Controleren:
+```powershell
+kubectl get endpoints storingsmelder -n proef
+kubectl get endpoints db -n proef
+kubectl port-forward service/storingsmelder 8000:80 -n proef
+```
+
+Open daarna http://localhost:8000 in de browser. Op http://localhost:8000/health hoort `"opslag": "PostgreSQL"` te staan.
+
+Het wachtwoord staat in deze opdracht nog in de manifests, met een TODO. In opdracht 3 verhuist het naar een Secret.

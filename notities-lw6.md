@@ -35,3 +35,11 @@
 2. Met PVC: `kubectl apply -f k8s/`, `kubectl get pvc` (Bound), twee storingen melden, db-Pod verwijderen, verversen: meldingen staan er nog.
 3. Screenshots van voor en na in mapje bewijs voor opdracht 3.
 4. Controle: `kubectl exec deployment/storingsmelder -- env | sort` toont APP_TITEL, DB_HOST en DATABASE_URL uit ConfigMap/Secret.
+
+## Uitgevoerd bewijs (12 december 2026, Docker Desktop kubeadm, 1 node, Kubernetes v1.36.1)
+- `kubectl apply -f k8s/`: ConfigMap, db-Deployment, PVC, db-Service, Storingsmelder-Deployment, Secret en Storingsmelder-Service aangemaakt.
+- Pods: 2x Storingsmelder en 1x db Running. Korte CrashLoopBackOff van de app in het begin omdat de database nog niet klaar was, daarna zelf hersteld.
+- Endpoints: storingsmelder 2 IP's op 8000, db 10.1.0.7:5432.
+- PVC db-data: Bound, 1Gi, RWO, storageclass hostpath.
+- `curl http://localhost:8000/health`: {"opslag":"PostgreSQL","status":"ok"}.
+- Twee meldingen aangemaakt, db-Pod verwijderd, nieuwe db-Pod Running, browser ververst: beide meldingen stonden er nog. Data overleeft dus het verwijderen van de database-Pod dankzij de PVC.

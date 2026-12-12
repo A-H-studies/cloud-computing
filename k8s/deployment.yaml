@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: storingsmelder
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: storingsmelder
+  template:
+    metadata:
+      labels:
+        app: storingsmelder
+    spec:
+      containers:
+        - name: web
+          image: ghcr.io/a-h-studies/storingsmelder:1.0
+          ports:
+            - containerPort: 8000
+          env:
+            # TODO: wachtwoord volgende week naar een Secret verplaatsen
+            - name: DATABASE_URL
+              value: postgresql://storingsmelder:storingsmelder@db:5432/storingsmelder

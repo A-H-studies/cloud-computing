@@ -141,3 +141,13 @@ stop en verwijder de conteiners met :
 shell :docker compose down 
 
 de datagegevens blijven bewaard zolang je de bijbehornde docker volume niet wordt verwijdert 
+# Kubernetes (LW4-LW6)
+
+Manifests staan in `k8s/`. Voor je `kubectl apply -f k8s/` doet, moet het Secret bestaan. Dat staat bewust niet in Git.
+
+1. Kopieer `k8s/secret.example.yaml` naar `k8s/secret.yaml`.
+2. Vul in `k8s/secret.yaml` bij `POSTGRES_PASSWORD` je eigen wachtwoord in.
+3. `k8s/secret.yaml` staat in `.gitignore` en mag nooit gecommit worden.
+4. Daarna: `kubectl apply -f k8s/` en controleer met `kubectl get pods`, `kubectl get pvc` en `kubectl port-forward service/storingsmelder 8000:80`. Op http://localhost:8000/health hoort PostgreSQL te staan.
+
+Configuratie die niet geheim is (titel, database-naam, gebruiker, host `db`) staat in `k8s/configmap.yaml`. Alleen het wachtwoord komt uit het Secret `db-secret`. De database-data staat op de PersistentVolumeClaim `db-data` (1Gi, ReadWriteOnce), gemount op `/var/lib/postgresql` (het pad bij PostgreSQL 18).

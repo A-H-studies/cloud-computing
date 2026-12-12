@@ -13,3 +13,5 @@ data/
 .idea/
 .DS_Store
 .env
+# Kubernetes Secret (nooit committen)
+k8s/secret.yaml
